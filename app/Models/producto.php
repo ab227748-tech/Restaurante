@@ -11,7 +11,7 @@ class producto extends Model
         'descripcion',
         'precio',
         'imagen',
-        'categoria',
+        'categoriaid',
         'activo',
         'vistaprincipal',
     ];
@@ -20,5 +20,4 @@ class producto extends Model
     {
         return $this->belongsTo(categoria::class, 'categoriaid');
     }
-
 }
