@@ -12,6 +12,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/pedidos.js',
                 'resources/js/login.js',
+                'resources/js/productos.js',
             ],
             refresh: true,
             fonts: [
