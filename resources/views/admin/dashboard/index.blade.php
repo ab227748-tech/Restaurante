@@ -22,11 +22,6 @@
             Control botánico de insumos, disponibilidad en tiempo real para salón y pedidos en línea con sincronización de productores locales.
           </p>
         </div>
-        <div class="col-lg-auto">
-          <button type="button" class="btn btn-lime rounded-pill px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2">
-            <i class="bi bi-plus-lg"></i> Agregar Nuevo Producto
-          </button>
-        </div>
       </div>
     </header>
 
