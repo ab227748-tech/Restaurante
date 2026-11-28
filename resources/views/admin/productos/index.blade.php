@@ -21,13 +21,20 @@
                 <div class="category-filters d-flex flex-wrap gap-2">
                     <button type="button" class="btn btn-filter active">Todos (32)</button>
                     @foreach ($categorias as $item)
-                        <button type="button" class="btn btn-filter">{{$item->nombrecategoria}}</button>
+                        <button type="button" class="btn btn-filter">{{ $item->nombrecategoria }}</button>
                     @endforeach
                 </div>
             </div>
 
             <!-- Contenedor de Tabla Redondeada -->
             <div class="inventory-card overflow-hidden">
+                <div class="d-flex justify-content-end p-4">
+                    <button type="button"
+                        class="btn btn-lime rounded-pill px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2"
+                        data-bs-toggle="modal" data-bs-target="#agregarproducto">
+                        <i class="bi bi-plus-lg"></i> Agregar Nuevo Producto
+                    </button>
+                </div>
                 <div class="table-responsive">
                     <table class="table inventory-table align-middle mb-0">
                         <thead>
@@ -46,30 +53,35 @@
                                     <td class="ps-4 py-3">
                                         <div class="d-flex align-items-center gap-3">
                                             <div class="avatar-dish position-relative">
-                                                <img src="/imagenes/{{$item->imagen}}"
-                                                    alt="Risotto de Setas Silvestres">
+                                                <img src="/imagenes/{{ $item->imagen }}" alt="Risotto de Setas Silvestres">
                                             </div>
                                             <div class="dish-info">
-                                                <h3 class="h6 fw-bold mb-1 text-dark">{{$item->nombre}}</h3>
+                                                <h3 class="h6 fw-bold mb-1 text-dark">{{ $item->nombre }}</h3>
                                                 <p class="text-muted small mb-0 text-truncate dish-subtitle">
-                                                   {{$item->descripcion}}
+                                                    {{ $item->descripcion }}
                                                 </p>
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="text-muted">{{$item->categoria->nombrecategoria}}</td>
-                                    <td class="fw-bold fs-6 text-dark">{{number_format($item->precio,2)}}</td>
+                                    <td class="text-muted">{{ $item->categoria->nombrecategoria }}</td>
+                                    <td class="fw-bold fs-6 text-dark">{{ number_format($item->precio, 2) }}</td>
                                     <td class="pe-4">
                                         <span class="status-pill status-available">
                                             <span class="status-dot">
-                                            @if ($item->activo)
-                                                </span> Disponible</span>
-                                            @else
-                                                </span> No disponible</span>
-                                            @endif
-                                        
-                                    </td>
-                                </tr>
+                                                @if ($item->activo)
+                                            </span> Disponible</span>
+                                    @else
+                                        </span> No disponible</span>
+                            @endif
+                            </td>
+                            <td>
+                                <button type="button"
+                                    class="btn btn-lime rounded-pill px-4 py-3 fw-semibold d-inline-flex align-items-center gap-2"
+                                    data-bs-toggle="modal" data-bs-target="#editarproducto">
+                                    <i class="bi bi-plus-lg"></i> Agregar Nuevo Producto
+                                </button>
+                            </td>
+                            </tr>
                             @endforeach
 
                         </tbody>
@@ -95,4 +107,127 @@
         </section>
 
     </div>
+
+    <!--Modal Crear Producto-->
+    <div class="modal fade" id="agregarproducto" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <form action="/administrador/productos" method="POST">
+            @csrf
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Crear Producto</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre del producto</label>
+                            <input type="text" class="form-control" name="nombre" id="nombre"
+                                placeholder="Ingrese su nombre" required minlength="4">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Descripcion del producto</label>
+                            <textarea class="form-control" name="descripcion" id="descipcion" rows="3" placeholder="Describe tu producto"
+                                required minlength="10"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Precio del producto</label>
+                            <input type="number" class="form-control" name="precio" id="precio"
+                                placeholder="Precio del producto en pesos mexicanos" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoriaid" class="form-label">Categoria del producto</label>
+                            <select class="form-select" id="categoriaid" name="categoriaid" required>
+                                <option value="" selected disabled>Selecciona una categoría</option>
+                                @foreach ($categorias as $categoria)
+                                    <option value="{{ $categoria->id }}">{{ $categoria->nombrecategoria }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoriaid" class="form-label">Mostrar en recomendacion pagina principal</label>
+                            <select class="form-select" id="categoriaid" name="vistaprincipal" id="vistaprincipal"
+                                required>
+                                <option value="" selected disabled>Selecciona si quieres mostrarlo....</option>
+                                <option value="si">Si</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!--Modal Editar Producto-->
+    <div class="modal fade" id="editarproducto" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+        aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <form action="/administrador/productos" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="staticBackdropLabel">Editar producto</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Nombre del producto</label>
+                            <input type="text" class="form-control" name="nombre" id="nombre"
+                                placeholder="Ingrese su nombre" required minlength="4">
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Descripcion del producto</label>
+                            <textarea class="form-control" name="descripcion" id="descipcion" rows="3" placeholder="Describe tu producto"
+                                required minlength="10"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="nombre" class="form-label">Precio del producto</label>
+                            <input type="number" class="form-control" name="precio" id="precio"
+                                placeholder="Precio del producto en pesos mexicanos" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoriaid" class="form-label">Categoria del producto</label>
+                            <select class="form-select" id="categoriaid" name="categoriaid" required>
+                                <option value="" selected disabled>Selecciona una categoría</option>
+                                @foreach ($categorias as $categoria)
+                                    <option value="{{ $categoria->id }}">{{ $categoria->nombrecategoria }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="categoriaid" class="form-label">Mostrar en recomendacion pagina principal</label>
+                            <select class="form-select" id="categoriaid" name="vistaprincipal" id="vistaprincipal"
+                                required>
+                                <option value="" selected disabled>Selecciona si quieres mostrarlo....</option>
+                                <option value="si">Si</option>
+                                <option value="no">No</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                        <button type="submit" class="btn btn-primary">Guardar</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/pedidos.js')
+@endpush
