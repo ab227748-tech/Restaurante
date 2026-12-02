@@ -25,4 +25,6 @@ Route::middleware('auth')->group(function () {
         ->name('admin.productos.index');
     Route::post('/administrador/productos', [productoscontroller::class, 'store'])
         ->name('admin.productos.store');
+    Route::put('/administrador/productos/{id}', [productoscontroller::class, 'update'])
+        ->name('admin.productos.update');
 });
