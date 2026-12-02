@@ -94,6 +94,7 @@
                     }
 
                     renderCart();
+                    quantityElement.textContent = '1';
                 });
             });
 
