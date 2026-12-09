@@ -8,18 +8,20 @@ use Illuminate\Http\Request;
 
 class productoscontroller extends Controller
 {
-    public function index(){
+    public function index()
+    {
 
         $productos = producto::with('categoria')->get();
         $categorias = categoria::all();
 
-        return view('admin.productos.index',[
-            'productos'=>$productos,
-            'categorias'=>$categorias,
-            ]);
+        return view('admin.productos.index', [
+            'productos' => $productos,
+            'categorias' => $categorias,
+        ]);
     }
 
-    public function store(Request $request){
+    public function store(Request $request)
+    {
         $datos = $request->validate([
             'nombre' => ['required', 'string', 'min:4', 'max:255'],
             'descripcion' => ['required', 'string', 'min:10', 'max:255'],
@@ -40,8 +42,8 @@ class productoscontroller extends Controller
 
     public function update(Request $request, $id)
     {
-        $datos=$request->validate([
-             'nombre' => ['required', 'string', 'min:4', 'max:255'],
+        $datos = $request->validate([
+            'nombre' => ['required', 'string', 'min:4', 'max:255'],
             'descripcion' => ['required', 'string', 'min:10', 'max:255'],
             'precio' => ['required', 'numeric', 'min:0'],
             'categoriaid' => ['required', 'integer', 'exists:categorias,id'],
@@ -57,4 +59,15 @@ class productoscontroller extends Controller
             ->with('success', 'Producto actualizado correctamente.');
     }
 
+    public function updateDisponibilidad($id)
+    {
+        $producto = producto::findOrFail($id);
+
+        $producto->activo = !$producto->activo;
+        $producto->save();
+
+        return redirect()
+            ->route('admin.productos.index')
+            ->with('success', 'Disponibilidad actualizada correctamente.');
+    }
 }
