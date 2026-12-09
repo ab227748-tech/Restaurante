@@ -23,10 +23,9 @@ class DatabaseSeeder extends Seeder
             'password' => '123456789',
         ]);
 
-         $this->call([
-        Categoria::class,
-        Producto::class,
-    ]);
-
+        $this->call([
+            Categoria::class,
+            Producto::class,
+        ]);
     }
 }
