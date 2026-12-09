@@ -10,11 +10,11 @@ class pedidocontroller extends Controller
 {
     public function index()
     {
-        $productos = producto::with('categoria')->get();
+        $productos = producto::with('categoria')->where('activo', true)->get();
         $categorias = categoria::all();
         return view('pedidos.index', [
-            'productos' => $productos, 
+            'productos' => $productos,
             'categorias' => $categorias,
-            ]);
+        ]);
     }
 }
