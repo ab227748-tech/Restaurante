@@ -27,4 +27,6 @@ Route::middleware('auth')->group(function () {
         ->name('admin.productos.store');
     Route::put('/administrador/productos/{id}', [productoscontroller::class, 'update'])
         ->name('admin.productos.update');
+    Route::put('/administrador/productos/{id}/disponibilidad', [productoscontroller::class, 'updateDisponibilidad'])
+        ->name('admin.productos.disponibilidad');
 });
