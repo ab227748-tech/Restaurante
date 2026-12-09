@@ -1,109 +1,184 @@
- document.addEventListener('DOMContentLoaded', () => {
-            const cart = new Map();
-            const cartItems = document.querySelector('[data-order-items]');
-            const cartCount = document.querySelector('[data-cart-count]');
-            const totalElement = document.querySelector('[data-total]');
-            const formatMoney = amount =>
-                `$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`;
+document.addEventListener('DOMContentLoaded', () => {
+    const cart = new Map();
+    const cartItems = document.querySelector('[data-order-items]');
+    const cartCount = document.querySelector('[data-cart-count]');
+    const totalElement = document.querySelector('[data-total]');
+    const formatMoney = amount =>
+        `$${amount.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} MXN`;
 
-            const renderCart = () => {
-                cartItems.replaceChildren();
+    const renderCart = () => {
+        cartItems.replaceChildren();
 
-                if (cart.size === 0) {
-                    const emptyMessage = document.createElement('p');
-                    emptyMessage.className = 'text-muted small mb-0';
-                    emptyMessage.textContent = 'Tu pedido está vacío.';
-                    cartItems.append(emptyMessage);
-                }
+        if (cart.size === 0) {
+            const emptyMessage = document.createElement('p');
+            emptyMessage.className = 'text-muted small mb-0';
+            emptyMessage.textContent = 'Tu pedido está vacío.';
+            cartItems.append(emptyMessage);
+        }
 
-                let itemCount = 0;
-                let subtotal = 0;
+        let itemCount = 0;
+        let subtotal = 0;
 
-                cart.forEach(item => {
-                    itemCount += item.quantity;
-                    subtotal += item.price * item.quantity;
+        cart.forEach(item => {
+            itemCount += item.quantity;
+            subtotal += item.price * item.quantity;
 
-                    const orderItem = document.createElement('div');
-                    orderItem.className = 'order-item pb-3 mb-3 border-bottom';
+            const orderItem = document.createElement('div');
+            orderItem.className = 'order-item pb-3 mb-3 border-bottom';
 
-                    const heading = document.createElement('div');
-                    heading.className = 'd-flex justify-content-between align-items-start';
+            const heading = document.createElement('div');
+            heading.className = 'd-flex justify-content-between align-items-start';
 
-                    const name = document.createElement('h3');
-                    name.className = 'item-name h6 mb-1 fw-semibold';
-                    name.textContent = item.name;
+            const name = document.createElement('h3');
+            name.className = 'item-name h6 mb-1 fw-semibold';
+            name.textContent = item.name;
 
-                    const linePrice = document.createElement('span');
-                    linePrice.className = 'item-price fw-semibold';
-                    linePrice.textContent = formatMoney(item.price * item.quantity);
-                    heading.append(name, linePrice);
-                    orderItem.append(heading);
+            const linePrice = document.createElement('span');
+            linePrice.className = 'item-price fw-semibold';
+            linePrice.textContent = formatMoney(item.price * item.quantity);
+            heading.append(name, linePrice);
+            orderItem.append(heading);
 
-                    const description = document.createElement('p');
-                    description.className = 'item-notes text-muted small mb-2';
-                    description.textContent = item.description;
-                    orderItem.append(description);
+            const description = document.createElement('p');
+            description.className = 'item-notes text-muted small mb-2';
+            description.textContent = item.description;
+            orderItem.append(description);
 
-                    const details = document.createElement('div');
-                    details.className = 'd-flex justify-content-between align-items-center small';
+            const details = document.createElement('div');
+            details.className = 'd-flex justify-content-between align-items-center small';
 
-                    const quantity = document.createElement('span');
-                    quantity.className = 'fw-semibold';
-                    quantity.textContent = `${item.quantity}x ${formatMoney(item.price)}`;
+            const quantity = document.createElement('span');
+            quantity.className = 'fw-semibold';
+            quantity.textContent = `${item.quantity}x ${formatMoney(item.price)}`;
 
-                    const removeButton = document.createElement('button');
-                    removeButton.type = 'button';
-                    removeButton.className = 'btn-remove btn btn-link p-0 text-danger text-decoration-none small';
-                    removeButton.textContent = 'Eliminar';
-                    removeButton.dataset.removeProduct = item.id;
-                    details.append(quantity, removeButton);
-                    orderItem.append(details);
-                    cartItems.append(orderItem);
-                });
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'btn-remove btn btn-link p-0 text-danger text-decoration-none small';
+            removeButton.textContent = 'Eliminar';
+            removeButton.dataset.removeProduct = item.id;
+            details.append(quantity, removeButton);
+            orderItem.append(details);
+            cartItems.append(orderItem);
+        });
 
-                cartCount.textContent = `${itemCount} ${itemCount === 1 ? 'artículo' : 'artículos'}`;
-                totalElement.textContent = formatMoney(subtotal);
-            };
+        cartCount.textContent = `${itemCount} ${itemCount === 1 ? 'artículo' : 'artículos'}`;
+        totalElement.textContent = formatMoney(subtotal);
+    };
 
-            document.querySelectorAll('[data-product-card]').forEach(card => {
-                const quantityElement = card.querySelector('.qty-val');
+    document.querySelectorAll('[data-product-card]').forEach(card => {
+        const quantityElement = card.querySelector('.qty-val');
 
-                card.querySelectorAll('[data-quantity-action]').forEach(button => {
-                    button.addEventListener('click', () => {
-                        const currentQuantity = Number(quantityElement.textContent);
-                        const adjustment = button.dataset.quantityAction === 'increase' ? 1 : -1;
-                        quantityElement.textContent = Math.max(1, currentQuantity + adjustment);
-                    });
-                });
-
-                card.querySelector('[data-add-to-order]').addEventListener('click', () => {
-                    const id = card.dataset.productId;
-                    const quantity = Number(quantityElement.textContent);
-                    const existingItem = cart.get(id);
-
-                    if (existingItem) {
-                        existingItem.quantity += quantity;
-                    } else {
-                        cart.set(id, {
-                            id,
-                            name: card.dataset.productName,
-                            description: card.dataset.productDescription,
-                            price: Number(card.dataset.productPrice),
-                            quantity,
-                        });
-                    }
-
-                    renderCart();
-                    quantityElement.textContent = '1';
-                });
-            });
-
-            cartItems.addEventListener('click', event => {
-                const removeButton = event.target.closest('[data-remove-product]');
-
-                if (removeButton) {
-                    cart.delete(removeButton.dataset.removeProduct);
-                    renderCart();
-                }
+        card.querySelectorAll('[data-quantity-action]').forEach(button => {
+            button.addEventListener('click', () => {
+                const currentQuantity = Number(quantityElement.textContent);
+                const adjustment = button.dataset.quantityAction === 'increase' ? 1 : -1;
+                quantityElement.textContent = Math.max(1, currentQuantity + adjustment);
             });
         });
+
+        card.querySelector('[data-add-to-order]').addEventListener('click', () => {
+            const id = card.dataset.productId;
+            const quantity = Number(quantityElement.textContent);
+            const existingItem = cart.get(id);
+
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.set(id, {
+                    id,
+                    name: card.dataset.productName,
+                    description: card.dataset.productDescription,
+                    price: Number(card.dataset.productPrice),
+                    quantity,
+                });
+            }
+
+            renderCart();
+            quantityElement.textContent = '1';
+        });
+    });
+
+    cartItems.addEventListener('click', event => {
+        const removeButton = event.target.closest('[data-remove-product]');
+
+        if (removeButton) {
+            cart.delete(removeButton.dataset.removeProduct);
+            renderCart();
+        }
+    });
+});
+
+
+const confirmButton = document.querySelector('.btn-confirm');
+
+confirmButton.addEventListener('click', async () => {
+    if (cart.size === 0) {
+        alert('Tu pedido está vacío.');
+        return;
+    }
+
+    // 1. Productos del carrito (id, nombre, cantidad, precio y subtotal)
+    const productos = Array.from(cart.values()).map(item => ({
+        id: Number(item.id),
+        nombre: item.name,
+        cantidad: item.quantity,
+        precio: item.price,
+        subtotal: item.price * item.quantity,
+    }));
+
+    // 2. Precio total
+    const total = productos.reduce((acc, item) => acc + item.subtotal, 0);
+
+    // 3. Notas y tipo de entrega (1 = pasar a buscar, 2 = para llevar)
+    const notas = document.getElementById('review').value.trim();
+    const tipoEntrega = document.querySelector('input[name="tipo"]:checked')?.value ?? '1';
+
+    // 4. Datos del cliente (modal)
+    const cliente = {
+        nombre: document.getElementById('nombre').value.trim(),
+        direccion: document.getElementById('direccion').value.trim(),
+        referencia: document.getElementById('referencia').value.trim(),
+    };
+
+    // Validación básica si es "Para llevar"
+    if (tipoEntrega === '2' && (!cliente.nombre || !cliente.direccion)) {
+        alert('Por favor completa tu nombre y dirección.');
+        return;
+    }
+
+    const payload = {
+        productos,
+        total,
+        notas,
+        tipo_entrega: tipoEntrega,
+        cliente,
+    };
+
+    try {
+        const response = await fetch('/pedidos', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify(payload),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error(data);
+            alert(data.message || 'Error al registrar el pedido.');
+            return;
+        }
+
+        alert('¡Pedido confirmado con éxito!');
+        cart.clear();
+        renderCart();
+        document.getElementById('review').value = '';
+    } catch (error) {
+        console.error(error);
+        alert('Error de conexión al enviar el pedido.');
+    }
+});
