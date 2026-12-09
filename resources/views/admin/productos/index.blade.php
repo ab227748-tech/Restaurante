@@ -69,11 +69,11 @@
                                     <td class="fw-bold fs-6 text-dark">{{ number_format($item->precio, 2) }}</td>
                                     <td class="pe-4 text-center">
                                         <span class="status-pill status-available">
-                                                @if ($item->vistaprincipal == 'si')
+                                            @if ($item->vistaprincipal == 'si')
                                                 Si
-                                                @else
+                                            @else
                                                 No
-                                                 @endif
+                                            @endif
                                         </span>
 
                                     </td>
@@ -92,16 +92,27 @@
                                     <button type="button"
                                         class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
                                         data-bs-toggle="modal" data-bs-target="#editarproducto"
-                                        data-id="{{ $item->id }}"
-                                        data-nombre="{{ $item->nombre }}"
+                                        data-id="{{ $item->id }}" data-nombre="{{ $item->nombre }}"
                                         data-descripcion="{{ $item->descripcion }}"
-                                        data-categoriaid="{{ $item->categoriaid }}"
-                                        data-precio="{{ $item->precio }}"
-                                        data-vistaprincipal="{{ $item->vistaprincipal }}"
-                                        title="Editar Producto"
+                                        data-categoriaid="{{ $item->categoriaid }}" data-precio="{{ $item->precio }}"
+                                        data-vistaprincipal="{{ $item->vistaprincipal }}" title="Editar Producto"
                                         aria-label="Editar {{ $item->nombre }}">
                                         <i class="bi bi-pencil"></i>
                                     </button>
+
+                                    <form action="{{ route('admin.productos.disponibilidad', $item->id) }}" method="POST">
+                                        @csrf
+                                        @method('PUT')
+                                        <button type="submit"
+                                            class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
+                                            title="{{ $item->activo ? 'Desactivar disponibilidad' : 'Activar disponibilidad' }}">
+                                            @if ($item->activo)
+                                                <i class="bi bi-eye"></i>
+                                            @else
+                                                <i class="bi bi-eye-slash"></i>
+                                            @endif
+                                        </button>
+                                    </form>
                                 </div>
                             </td>
                             </tr>
@@ -151,8 +162,8 @@
 
                         <div class="mb-3">
                             <label for="descripcion" class="form-label">Descripcion del producto</label>
-                            <textarea class="form-control" name="descripcion" id="descripcion" rows="3" placeholder="Describe tu producto"
-                                required minlength="10"></textarea>
+                            <textarea class="form-control" name="descripcion" id="descripcion" rows="3"
+                                placeholder="Describe tu producto" required minlength="10"></textarea>
                         </div>
 
                         <div class="mb-3">
@@ -172,7 +183,8 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="vistaprincipal" class="form-label">Mostrar en recomendacion pagina principal</label>
+                            <label for="vistaprincipal" class="form-label">Mostrar en recomendacion pagina
+                                principal</label>
                             <select class="form-select" id="vistaprincipal" name="vistaprincipal" required>
                                 <option value="" selected disabled>Selecciona si quieres mostrarlo....</option>
                                 <option value="si">Si</option>
@@ -210,8 +222,8 @@
 
                         <div class="mb-3">
                             <label for="editar-descripcion" class="form-label">Descripcion del producto</label>
-                            <textarea class="form-control" name="descripcion" id="editar-descripcion" rows="3" placeholder="Describe tu producto"
-                                required minlength="10"></textarea>
+                            <textarea class="form-control" name="descripcion" id="editar-descripcion" rows="3"
+                                placeholder="Describe tu producto" required minlength="10"></textarea>
                         </div>
 
                         <div class="mb-3">
@@ -231,7 +243,8 @@
                         </div>
 
                         <div class="mb-3">
-                            <label for="editar-vistaprincipal" class="form-label">Mostrar en recomendacion pagina principal</label>
+                            <label for="editar-vistaprincipal" class="form-label">Mostrar en recomendacion pagina
+                                principal</label>
                             <select class="form-select" id="editar-vistaprincipal" name="vistaprincipal" required>
                                 <option value="" selected disabled>Selecciona si quieres mostrarlo....</option>
                                 <option value="si">Si</option>
