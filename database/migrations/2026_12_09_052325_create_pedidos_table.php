@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('pedidos', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre_cliente');
+            $table->string('nombre_cliente')->nullable();
             $table->string('direccion')->nullable();
             $table->text('referencia')->nullable();
             $table->text('nota')->nullable();
