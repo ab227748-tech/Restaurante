@@ -9,7 +9,10 @@ use Illuminate\Support\Facades\Route;
 
 // Ruta Vistas Generales
 Route::get('/', [homecontroller::class, 'index'])->name('home');
+
+//pedidos
 Route::get('/pedidos', [pedidocontroller::class, 'index'])->name('pedidos');
+Route::post('/pedidos', [pedidocontroller::class, 'store'])->name('pedidos.store');
 
 // Inicio Sesion
 Route::get('/login', [authcontroller::class, 'index'])->name('login');
