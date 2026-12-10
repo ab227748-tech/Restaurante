@@ -94,9 +94,9 @@
 
                     <!--Marcador para saber si lo viene a buscar o se le llevara-->
                     <div class="d-flex justify-content-between mb-4">
-                        <input type= "radio" name="tipo" value="1" checked> <label for="">Para pasar a
+                        <input type= "radio" name="tipo_entrega" value="buscar" checked> <label for="">Para pasar a
                             buscar</label>
-                        <input type= "radio" name="tipo" value="2" data-bs-toggle="modal"
+                        <input type= "radio" name="tipo_entrega" value="llevar" data-bs-toggle="modal"
                             data-bs-target="#exampleModal"> <label for="">Para llevar</label>
                     </div>
 
