@@ -106,79 +106,83 @@ document.addEventListener('DOMContentLoaded', () => {
             renderCart();
         }
     });
-});
 
 
-const confirmButton = document.querySelector('.btn-confirm');
 
-confirmButton.addEventListener('click', async () => {
-    if (cart.size === 0) {
-        alert('Tu pedido está vacío.');
-        return;
-    }
+    const confirmButton = document.querySelector('.btn-confirm');
 
-    // 1. Productos del carrito (id, nombre, cantidad, precio y subtotal)
-    const productos = Array.from(cart.values()).map(item => ({
-        id: Number(item.id),
-        nombre: item.name,
-        cantidad: item.quantity,
-        precio: item.price,
-        subtotal: item.price * item.quantity,
-    }));
-
-    // 2. Precio total
-    const total = productos.reduce((acc, item) => acc + item.subtotal, 0);
-
-    // 3. Notas y tipo de entrega (1 = pasar a buscar, 2 = para llevar)
-    const notas = document.getElementById('review').value.trim();
-    const tipoEntrega = document.querySelector('input[name="tipo"]:checked')?.value ?? '1';
-
-    // 4. Datos del cliente (modal)
-    const cliente = {
-        nombre: document.getElementById('nombre').value.trim(),
-        direccion: document.getElementById('direccion').value.trim(),
-        referencia: document.getElementById('referencia').value.trim(),
-    };
-
-    // Validación básica si es "Para llevar"
-    if (tipoEntrega === '2' && (!cliente.nombre || !cliente.direccion)) {
-        alert('Por favor completa tu nombre y dirección.');
-        return;
-    }
-
-    const payload = {
-        productos,
-        total,
-        notas,
-        tipo_entrega: tipoEntrega,
-        cliente,
-    };
-
-    try {
-        const response = await fetch('/pedidos', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-            },
-            body: JSON.stringify(payload),
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            console.error(data);
-            alert(data.message || 'Error al registrar el pedido.');
+    confirmButton.addEventListener('click', async () => {
+        if (cart.size === 0) {
+            alert('Tu pedido está vacío.');
             return;
         }
 
-        alert('¡Pedido confirmado con éxito!');
-        cart.clear();
-        renderCart();
-        document.getElementById('review').value = '';
-    } catch (error) {
-        console.error(error);
-        alert('Error de conexión al enviar el pedido.');
-    }
+        // 1. Productos del carrito (id, nombre, cantidad, precio y subtotal)
+        const productos = Array.from(cart.values()).map(item => ({
+            id: Number(item.id),
+            nombre: item.name,
+            cantidad: item.quantity,
+            precio: item.price,
+            subtotal: item.price * item.quantity,
+        }));
+
+        // 2. Precio total
+        const total = productos.reduce((acc, item) => acc + item.subtotal, 0);
+
+        // 3. Notas y tipo de entrega (buscar = pasar a buscar, llevar = para llevar)
+        const nota = document.getElementById('review').value.trim();
+        const tipoEntrega = document.querySelector('input[name="tipo_entrega"]:checked')?.value ?? 'buscar';
+
+        // 4. Datos del cliente (modal)
+        const cliente = {
+            nombre: document.getElementById('nombre').value.trim(),
+            direccion: document.getElementById('direccion').value.trim(),
+            referencia: document.getElementById('referencia').value.trim(),
+        };
+
+        // Validación básica si es "Para llevar"
+        if (tipoEntrega === "llevar" && (!cliente.nombre || !cliente.direccion)) {
+            alert('Por favor completa tu nombre y dirección.');
+            return;
+        }
+
+        const payload = {
+            productos,
+            total,
+            nota,
+            tipo_entrega: tipoEntrega,
+            cliente,
+        };
+
+        try {
+            const response = await fetch('/pedidos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                console.error(data);
+                alert(data.message || 'Error al registrar el pedido.');
+                return;
+            }
+
+            alert('¡Pedido confirmado con éxito!');
+            cart.clear();
+            renderCart();
+            document.getElementById('review').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('direccion').value = '';
+            document.getElementById('referencia').value = '';
+        } catch (error) {
+            console.error(error);
+            alert('Error de conexión al enviar el pedido.');
+        }
+    });
 });
