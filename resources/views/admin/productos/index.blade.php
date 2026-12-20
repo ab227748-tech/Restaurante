@@ -145,7 +145,7 @@
     <!--Modal Crear Producto-->
     <div class="modal fade" id="agregarproducto" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
         aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <form action="/administrador/productos" method="POST">
+        <form action="/administrador/productos" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="modal-dialog">
                 <div class="modal-content">
@@ -191,6 +191,12 @@
                                 <option value="no">No</option>
                             </select>
                         </div>
+
+                        <div class="mb-3">
+                            <label for="imagen" class="form-label">Imagen del producto</label>
+                            <input type="file" class="form-control" id="imagen" name="imagen" accept="image/*">
+                        </div>
+
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
@@ -204,7 +210,7 @@
     <!--Modal Editar Producto-->
     <div class="modal fade" id="editarproducto" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
         aria-labelledby="staticBackdropLabel" aria-hidden="true">
-        <form id="editarProductoForm" method="POST">
+        <form id="editarProductoForm" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             <div class="modal-dialog">
@@ -251,6 +257,13 @@
                                 <option value="no">No</option>
                             </select>
                         </div>
+
+                        <div class="mb-3">
+                            <label for="editar-imagen" class="form-label">Cambiar imagen (opcional)</label>
+                            <input type="file" class="form-control" name="imagen" id="editar-imagen"
+                                accept="image/*">
+                        </div>
+
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
