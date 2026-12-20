@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\producto;
 use App\Models\categoria;
-use Illuminate\Support\Facades\DB;
 use App\Models\pedido;
+use App\Models\producto;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class pedidocontroller extends Controller
 {
@@ -14,6 +14,7 @@ class pedidocontroller extends Controller
     {
         $productos = producto::with('categoria')->where('activo', true)->get();
         $categorias = categoria::all();
+
         return view('pedidos.index', [
             'productos' => $productos,
             'categorias' => $categorias,
@@ -23,14 +24,14 @@ class pedidocontroller extends Controller
     public function store(Request $request)
     {
         $datos = $request->validate([
-            'productos'            => ['required', 'array', 'min:1'],
-            'productos.*.id'       => ['required', 'integer', 'exists:productos,id'],
+            'productos' => ['required', 'array', 'min:1'],
+            'productos.*.id' => ['required', 'integer', 'exists:productos,id'],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
-            'nota'                 => ['nullable', 'string', 'max:500'],
-            'tipo_entrega'         => ['required', 'in:buscar,llevar'],
-            'cliente.nombre'       => ['required_if:tipo_entrega,llevar', 'nullable', 'string', 'max:255'],
-            'cliente.direccion'    => ['required_if:tipo_entrega,llevar', 'nullable', 'string', 'max:255'],
-            'cliente.referencia'   => ['nullable', 'string', 'max:500'],
+            'nota' => ['nullable', 'string', 'max:500'],
+            'tipo_entrega' => ['required', 'in:buscar,llevar'],
+            'cliente.nombre' => ['required_if:tipo_entrega,llevar', 'nullable', 'string', 'max:255'],
+            'cliente.direccion' => ['required_if:tipo_entrega,llevar', 'nullable', 'string', 'max:255'],
+            'cliente.referencia' => ['nullable', 'string', 'max:500'],
         ]);
 
         $pedido = DB::transaction(function () use ($datos) {
@@ -46,30 +47,70 @@ class pedidocontroller extends Controller
                 $totalReal += $subtotal;
 
                 $detalles[] = [
-                    'producto_id'     => $prod->id,
+                    'producto_id' => $prod->id,
                     'nombre_producto' => $prod->nombre,
-                    'cantidad'        => $item['cantidad'],
+                    'cantidad' => $item['cantidad'],
                     'precio_unitario' => $prod->precio,
-                    'subtotal'        => $subtotal,
+                    'subtotal' => $subtotal,
                 ];
             }
 
             $pedido = pedido::create([
                 'nombre_cliente' => $datos['cliente']['nombre'] ?? null,
-                'direccion'      => $datos['cliente']['direccion'] ?? null,
-                'referencia'     => $datos['cliente']['referencia'] ?? null,
-                'nota'           => $datos['nota'] ?? null,
-                'tipo_entrega'   => $datos['tipo_entrega'],
-                'total'          => $totalReal,
+                'direccion' => $datos['cliente']['direccion'] ?? null,
+                'referencia' => $datos['cliente']['referencia'] ?? null,
+                'nota' => $datos['nota'] ?? null,
+                'tipo_entrega' => $datos['tipo_entrega'],
+                'total' => $totalReal,
             ]);
             $pedido->detalles()->createMany($detalles);
 
-            return $pedido;
+            return $pedido->load('detalles');
         });
 
         return response()->json([
-            'ok'        => true,
+            'ok' => true,
             'pedido_id' => $pedido->id,
+            'whatsapp_url' => $this->buildWhatsAppUrl($pedido),
         ], 201);
+    }
+
+    public function buildWhatsAppUrl(pedido $pedido): ?string
+    {
+        $numero = preg_replace('/\D+/', '', (string) config('services.whatsapp.number'));
+
+        if ($numero === '') {
+            return null;
+        }
+
+        $formatMoney = static fn(float $amount): string => '$' . number_format($amount, 2) . ' MXN';
+
+        $lineas = [
+            "*Nuevo Pedido #{$pedido->id}*",
+            '',
+            '*Productos:*',
+        ];
+
+        foreach ($pedido->detalles as $detalle) {
+            $lineas[] = "• {$detalle->cantidad}x {$detalle->nombre_producto} — {$formatMoney((float)$detalle->subtotal)}";
+        }
+
+        $lineas[] = '';
+        $lineas[] = "*Total:* {$formatMoney((float)$pedido->total)}";
+        $lineas[] = '*Entrega:* ' . ($pedido->tipo_entrega === 'llevar' ? 'Para llevar (domicilio)' : 'Pasar a recoger');
+
+        if ($pedido->tipo_entrega === 'llevar') {
+            $lineas[] = "*Nombre:* {$pedido->nombre_cliente}";
+            $lineas[] = "*Dirección:* {$pedido->direccion}";
+            $lineas[] = "*Referencia:* {$pedido->referencia}";
+        }
+
+        if (filled($pedido->nota)) {
+            $lineas[] = "*Nota:* {$pedido->nota}";
+        }
+
+        $mensaje = implode("\n", $lineas);
+
+        return "https://wa.me/{$numero}?text=" . rawurlencode($mensaje);
     }
 }
