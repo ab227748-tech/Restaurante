@@ -154,6 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
             cliente,
         };
 
+        confirmButton.disabled = true;
+
         try {
             const response = await fetch('/pedidos', {
                 method: 'POST',
@@ -173,16 +175,23 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            alert('¡Pedido confirmado con éxito!');
             cart.clear();
             renderCart();
             document.getElementById('review').value = '';
             document.getElementById('nombre').value = '';
             document.getElementById('direccion').value = '';
             document.getElementById('referencia').value = '';
+
+            if (data.whatsapp_url) {
+                window.location.href = data.whatsapp_url;
+            } else {
+                alert('¡Pedido confirmado con éxito!');
+            }
         } catch (error) {
             console.error(error);
             alert('Error de conexión al enviar el pedido.');
+        } finally {
+            confirmButton.disabled = false;
         }
     });
 });
