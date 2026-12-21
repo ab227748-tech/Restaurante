@@ -7,6 +7,28 @@
 @section('contenido')
     <div class="container py-4 py-lg-5">
 
+        <section class="hero-section mb-5 pb-lg-4">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-7">
+                    <h1 class="font-serif hero-title mb-4">Restaurante Avelos</h1>
+
+                    <p class="hero-desc text-muted mb-4 pb-2">
+                        ¡Bienvenido a Avelos! aqui ira una pequenia descripcion del restaurante
+                    </p>
+                </div>
+
+                <div class="col-lg-3">
+                    <div class="hero-card position-relative overflow-hidden rounded-4 shadow-sm">
+                        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1200&q=80"
+                            alt="Alcachofas bretonas al vapor" class="img-fluid w-100 object-fit-cover">
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
         <!-- Encabezado Principal -->
         <header class="header-section mb-4">
             <span class="sub-header text-uppercase d-block mb-2">Nuestro Menú</span>
