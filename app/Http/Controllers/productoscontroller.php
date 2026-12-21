@@ -21,7 +21,7 @@ class productoscontroller extends Controller
     {
 
         $productos = producto::with('categoria')->get();
-        $categorias = categoria::all();
+        $categorias = categoria::where('estado', true)->get();
 
         return view('admin.productos.index', [
             'productos' => $productos,
@@ -57,7 +57,6 @@ class productoscontroller extends Controller
         $producto->descripcion     = $request->input('descripcion');
         $producto->precio          = $request->input('precio');
         $producto->categoriaid    = $request->input('categoriaid');
-        $producto->vistaprincipal  = $request->input('vistaprincipal');
         $producto->imagen          = $nombreImagen;
         $producto->save();
 
@@ -109,7 +108,6 @@ class productoscontroller extends Controller
         $producto->descripcion = $request->input('descripcion');
         $producto->precio = $request->input('precio');
         $producto->categoriaid = $request->input('categoriaid');
-        $producto->vistaprincipal = $request->input('vistaprincipal');
         $producto->save();
 
         if (!is_object($producto)) {
