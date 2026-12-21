@@ -22,9 +22,15 @@
                 <i class="bi bi-scissors admin-nav-icon"></i>
                 <span>Mis productos</span>
             </a>
+
+            <a href="/administrador/categorias"
+                class="admin-nav-item {{ request()->is('administrador/productos*') ? 'active' : '' }}">
+                <i class="bi bi-scissors admin-nav-icon"></i>
+                <span>Mis categorias</span>
+            </a>
         </nav>
 
-        <!-- Seccion Inferior -->
+        <!-- Seccion Inferior
         <div class="admin-sidebar-footer pt-3 mt-2">
             <div class="d-flex align-items-center gap-2 mb-1">
                 <i class="bi bi-clock admin-footer-icon"></i>
@@ -38,5 +44,6 @@
                 <span class="admin-footer-subtext">Av. central 742</span>
             </div>
         </div>
+        -->
     </div>
 </div>
