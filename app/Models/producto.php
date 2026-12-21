@@ -13,7 +13,6 @@ class producto extends Model
         'imagen',
         'categoriaid',
         'activo',
-        'vistaprincipal',
     ];
 
     public function categoria()

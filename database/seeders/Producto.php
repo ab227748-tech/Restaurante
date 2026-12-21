@@ -19,7 +19,6 @@ class Producto extends Seeder
             'imagen' => 'hamburguesabbq.png',
             'categoriaid' => 1,
             'activo' => true,
-            'vistaprincipal' => 'si',
         ]);
         ProductoModel::create([
             'nombre' => 'Hamburguesa Clásica',
@@ -28,7 +27,6 @@ class Producto extends Seeder
             'imagen' => 'hamburguesaclasica.png',
             'categoriaid' => 1,
             'activo' => true,
-            'vistaprincipal' => 'no',
         ]);
     }
 }
