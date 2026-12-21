@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/pedidos.js',
                 'resources/js/login.js',
                 'resources/js/productos.js',
+                'resources/js/categorias.js',
             ],
             refresh: true,
             fonts: [
