@@ -3,16 +3,12 @@
 use App\Http\Controllers\admincontroller;
 use App\Http\Controllers\authcontroller;
 use App\Http\Controllers\categoriacontroller;
-use App\Http\Controllers\homecontroller;
 use App\Http\Controllers\pedidocontroller;
 use App\Http\Controllers\productoscontroller;
 use Illuminate\Support\Facades\Route;
 
-// Ruta Vistas Generales
-Route::get('/', [homecontroller::class, 'index'])->name('home');
-
 // pedidos
-Route::get('/pedidos', [pedidocontroller::class, 'index'])->name('pedidos');
+Route::get('/', [pedidocontroller::class, 'index'])->name('pedidos'); // Ruta Vistas Generales
 Route::post('/pedidos', [pedidocontroller::class, 'store'])->name('pedidos.store');
 
 // Inicio Sesion
