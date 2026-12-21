@@ -78,44 +78,43 @@
 
                                     </td>
                                     <td class="pe-4">
-                                        <span class="status-pill status-available">
-                                            <span class="status-dot">
-                                                @if ($item->activo)
-                                            </span> Disponible</span>
-                                    @else
-                                        </span> No disponible</span>
-                            @endif
-                            </td>
-                            <td>
-                                <div class="d-inline-flex align-items-center justify-content-end gap-2">
+                                        <span class="status-pill {{ $item->activo ? 'status-available' : 'text-muted' }}">
+                                            <span class="status-dot"></span>
+                                            {{ $item->activo ? 'Activa' : 'Inactiva' }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-inline-flex align-items-center justify-content-end gap-2">
 
-                                    <button type="button"
-                                        class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
-                                        data-bs-toggle="modal" data-bs-target="#editarproducto"
-                                        data-id="{{ $item->id }}" data-nombre="{{ $item->nombre }}"
-                                        data-descripcion="{{ $item->descripcion }}"
-                                        data-categoriaid="{{ $item->categoriaid }}" data-precio="{{ $item->precio }}"
-                                        data-vistaprincipal="{{ $item->vistaprincipal }}" title="Editar Producto"
-                                        aria-label="Editar {{ $item->nombre }}">
-                                        <i class="bi bi-pencil"></i>
-                                    </button>
+                                            <button type="button"
+                                                class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
+                                                data-bs-toggle="modal" data-bs-target="#editarproducto"
+                                                data-id="{{ $item->id }}" data-nombre="{{ $item->nombre }}"
+                                                data-descripcion="{{ $item->descripcion }}"
+                                                data-categoriaid="{{ $item->categoriaid }}"
+                                                data-precio="{{ $item->precio }}"
+                                                data-vistaprincipal="{{ $item->vistaprincipal }}" title="Editar Producto"
+                                                aria-label="Editar {{ $item->nombre }}">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
 
-                                    <form action="{{ route('admin.productos.disponibilidad', $item->id) }}" method="POST">
-                                        @csrf
-                                        @method('PUT')
-                                        <button type="submit"
-                                            class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
-                                            title="{{ $item->activo ? 'Desactivar disponibilidad' : 'Activar disponibilidad' }}">
-                                            @if ($item->activo)
-                                                <i class="bi bi-eye"></i>
-                                            @else
-                                                <i class="bi bi-eye-slash"></i>
-                                            @endif
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                            </tr>
+                                            <form action="{{ route('admin.productos.disponibilidad', $item->id) }}"
+                                                method="POST">
+                                                @csrf
+                                                @method('PUT')
+                                                <button type="submit"
+                                                    class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
+                                                    title="{{ $item->activo ? 'Desactivar disponibilidad' : 'Activar disponibilidad' }}">
+                                                    @if ($item->activo)
+                                                        <i class="bi bi-eye"></i>
+                                                    @else
+                                                        <i class="bi bi-eye-slash"></i>
+                                                    @endif
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
                             @endforeach
 
                         </tbody>
@@ -179,16 +178,6 @@
                                 @foreach ($categorias as $categoria)
                                     <option value="{{ $categoria->id }}">{{ $categoria->nombrecategoria }}</option>
                                 @endforeach
-                            </select>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="vistaprincipal" class="form-label">Mostrar en recomendacion pagina
-                                principal</label>
-                            <select class="form-select" id="vistaprincipal" name="vistaprincipal" required>
-                                <option value="" selected disabled>Selecciona si quieres mostrarlo....</option>
-                                <option value="si">Si</option>
-                                <option value="no">No</option>
                             </select>
                         </div>
 
