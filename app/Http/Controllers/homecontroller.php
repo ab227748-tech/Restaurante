@@ -9,7 +9,7 @@ class homecontroller extends Controller
 {
     public function index()
     {
-        $VistaPrincipal = Producto::where('activo', 1)->where('vistaprincipal', 'si')->get();
+        $VistaPrincipal = Producto::where('activo', 1)->get();
 
         return view('home', ['vistaprincipal' => $VistaPrincipal]);
     }
