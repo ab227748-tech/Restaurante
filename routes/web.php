@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\admincontroller;
 use App\Http\Controllers\authcontroller;
+use App\Http\Controllers\categoriacontroller;
 use App\Http\Controllers\homecontroller;
 use App\Http\Controllers\pedidocontroller;
 use App\Http\Controllers\productoscontroller;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 // Ruta Vistas Generales
 Route::get('/', [homecontroller::class, 'index'])->name('home');
 
-//pedidos
+// pedidos
 Route::get('/pedidos', [pedidocontroller::class, 'index'])->name('pedidos');
 Route::post('/pedidos', [pedidocontroller::class, 'store'])->name('pedidos.store');
 
@@ -32,4 +33,14 @@ Route::middleware('auth')->group(function () {
         ->name('admin.productos.update');
     Route::put('/administrador/productos/{id}/disponibilidad', [productoscontroller::class, 'updateDisponibilidad'])
         ->name('admin.productos.disponibilidad');
+
+    // categoria
+    Route::get('/administrador/categorias', [categoriacontroller::class, 'index'])
+        ->name('admin.categorias.index');
+    Route::post('/administrador/categorias', [categoriacontroller::class, 'store'])
+        ->name('admin.categorias.store');
+    Route::put('/administrador/categorias/{id}', [categoriacontroller::class, 'update'])
+        ->name('admin.categorias.update');
+    Route::put('/administrador/categorias/{id}/estado', [categoriacontroller::class, 'updateEstado'])
+        ->name('admin.categorias.estado');
 });
