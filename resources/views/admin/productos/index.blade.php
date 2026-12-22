@@ -1,7 +1,7 @@
 @extends('layout.adminmain')
 
 @section('titulo')
-    Mis Productos
+    Productos
 @endsection
 
 @section('contenido')

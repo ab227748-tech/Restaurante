@@ -19,6 +19,7 @@ return new class extends Migration
             $table->text('nota')->nullable();
             $table->string('tipo_entrega');
             $table->decimal('total', 10, 2)->unsigned();
+            $table->enum('estado', ['vendido', 'cancelado'])->default('vendido');
             $table->timestamps();
         });
     }
