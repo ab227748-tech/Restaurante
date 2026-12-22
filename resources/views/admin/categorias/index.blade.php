@@ -1,7 +1,7 @@
 @extends('layout.adminmain')
 
 @section('titulo')
-    Mis Categorías
+    Categorias
 @endsection
 
 @section('contenido')
@@ -68,12 +68,13 @@
                                                 class="btn btn-action-square btn-action-edit d-inline-flex align-items-center justify-content-center p-0"
                                                 data-bs-toggle="modal" data-bs-target="#editarcategoria"
                                                 data-id="{{ $item->id }}"
-                                                data-nombrecategoria="{{ $item->nombrecategoria }}"
-                                                title="Editar Categoría" aria-label="Editar {{ $item->nombrecategoria }}">
+                                                data-nombrecategoria="{{ $item->nombrecategoria }}" title="Editar Categoría"
+                                                aria-label="Editar {{ $item->nombrecategoria }}">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
 
-                                            <form action="{{ route('admin.categorias.estado', $item->id) }}" method="POST">
+                                            <form action="{{ route('admin.categorias.estado', $item->id) }}"
+                                                method="POST">
                                                 @csrf
                                                 @method('PUT')
                                                 <button type="submit"
@@ -156,8 +157,9 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label for="editar-nombrecategoria" class="form-label">Nombre de la categoría</label>
-                            <input type="text" class="form-control" name="nombrecategoria" id="editar-nombrecategoria"
-                                placeholder="Ingrese el nombre de la categoría" required minlength="3" maxlength="255">
+                            <input type="text" class="form-control" name="nombrecategoria"
+                                id="editar-nombrecategoria" placeholder="Ingrese el nombre de la categoría" required
+                                minlength="3" maxlength="255">
                         </div>
                     </div>
                     <div class="modal-footer">
