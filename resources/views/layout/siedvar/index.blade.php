@@ -20,13 +20,19 @@
             <a href="/administrador/productos"
                 class="admin-nav-item {{ request()->is('administrador/productos*') ? 'active' : '' }}">
                 <i class="bi bi-scissors admin-nav-icon"></i>
-                <span>Mis productos</span>
+                <span>Productos</span>
             </a>
 
             <a href="/administrador/categorias"
-                class="admin-nav-item {{ request()->is('administrador/productos*') ? 'active' : '' }}">
+                class="admin-nav-item {{ request()->is('administrador/categorias*') ? 'active' : '' }}">
                 <i class="bi bi-scissors admin-nav-icon"></i>
-                <span>Mis categorias</span>
+                <span>Categorias</span>
+            </a>
+
+            <a href="/administrador/ventas"
+                class="admin-nav-item {{ request()->is('administrador/ventas*') ? 'active' : '' }}">
+                <i class="bi bi-receipt admin-nav-icon"></i>
+                <span>Ventas</span>
             </a>
         </nav>
 
