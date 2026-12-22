@@ -5,6 +5,7 @@ use App\Http\Controllers\authcontroller;
 use App\Http\Controllers\categoriacontroller;
 use App\Http\Controllers\pedidocontroller;
 use App\Http\Controllers\productoscontroller;
+use App\Http\Controllers\ventascontroller;
 use Illuminate\Support\Facades\Route;
 
 // pedidos
@@ -39,4 +40,10 @@ Route::middleware('auth')->group(function () {
         ->name('admin.categorias.update');
     Route::put('/administrador/categorias/{id}/estado', [categoriacontroller::class, 'updateEstado'])
         ->name('admin.categorias.estado');
+
+    // ventas
+    Route::get('/administrador/ventas', [ventascontroller::class, 'index'])
+        ->name('admin.ventas.index');
+    Route::put('/administrador/ventas/{id}/estado', [ventascontroller::class, 'updateEstado'])
+        ->name('admin.ventas.estado');
 });
