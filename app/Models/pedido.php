@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class pedido extends Model
 {
-    protected $fillable = ['nombre_cliente', 'direccion', 'referencia', 'nota', 'tipo_entrega', 'total'];
+    protected $fillable = ['nombre_cliente', 'direccion', 'referencia', 'nota', 'tipo_entrega', 'total', 'estado'];
 
     public function detalles()
     {
