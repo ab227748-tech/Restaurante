@@ -42,7 +42,6 @@
                                 <th scope="col" class="ps-4">Producto </th>
                                 <th scope="col">Categoría</th>
                                 <th scope="col">Precio</th>
-                                <th scope="col" class="pe-4 text-center">Vista principal</th>
                                 <th scope="col" class="pe-4">Disponibilidad</th>
                                 <th scope="col" class="pe-4 text-center">Acciones</th>
                             </tr>
@@ -67,16 +66,6 @@
                                     </td>
                                     <td class="text-muted">{{ $item->categoria->nombrecategoria }}</td>
                                     <td class="fw-bold fs-6 text-dark">{{ number_format($item->precio, 2) }}</td>
-                                    <td class="pe-4 text-center">
-                                        <span class="status-pill status-available">
-                                            @if ($item->vistaprincipal == 'si')
-                                                Si
-                                            @else
-                                                No
-                                            @endif
-                                        </span>
-
-                                    </td>
                                     <td class="pe-4">
                                         <span class="status-pill {{ $item->activo ? 'status-available' : 'text-muted' }}">
                                             <span class="status-dot"></span>
@@ -92,9 +81,7 @@
                                                 data-id="{{ $item->id }}" data-nombre="{{ $item->nombre }}"
                                                 data-descripcion="{{ $item->descripcion }}"
                                                 data-categoriaid="{{ $item->categoriaid }}"
-                                                data-precio="{{ $item->precio }}"
-                                                data-vistaprincipal="{{ $item->vistaprincipal }}" title="Editar Producto"
-                                                aria-label="Editar {{ $item->nombre }}">
+                                                data-precio="{{ $item->precio }}" aria-label="Editar {{ $item->nombre }}">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
 
@@ -270,16 +257,6 @@
                             </div>
                             }
                         @endif
-
-                        <div class="mb-3">
-                            <label for="editar-vistaprincipal" class="form-label">Mostrar en recomendacion pagina
-                                principal</label>
-                            <select class="form-select" id="editar-vistaprincipal" name="vistaprincipal" required>
-                                <option value="" selected disabled>Selecciona si quieres mostrarlo....</option>
-                                <option value="si">Si</option>
-                                <option value="no">No</option>
-                            </select>
-                        </div>
 
                         <div class="mb-3">
                             <label for="editar-imagen" class="form-label">Cambiar imagen (opcional)</label>
