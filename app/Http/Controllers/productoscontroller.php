@@ -6,6 +6,7 @@ use App\Models\categoria;
 use App\Models\producto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Models\extra;
 
 class productoscontroller extends Controller
 {
@@ -20,12 +21,14 @@ class productoscontroller extends Controller
     public function index()
     {
 
-        $productos = producto::with('categoria')->get();
+        $productos = producto::with(['categoria', 'extras'])->get();
         $categorias = categoria::where('estado', true)->get();
+        $extras = extra::where('activo', true)->get();
 
         return view('admin.productos.index', [
             'productos' => $productos,
             'categorias' => $categorias,
+            'extras' => $extras,
         ]);
     }
 
@@ -63,6 +66,8 @@ class productoscontroller extends Controller
         if (!is_object($producto)) {
             throw new \ErrorException("Producto no creado.", 422);
         }
+
+        $producto->extras()->sync($request->input('extras', []));
 
         return redirect()
             ->route('admin.productos.index')
@@ -113,6 +118,8 @@ class productoscontroller extends Controller
         if (!is_object($producto)) {
             throw new \ErrorException("Producto no actualizado.", 422);
         }
+
+        $producto->extras()->sync($request->input('extras', []));
 
         return redirect()
             ->route('admin.productos.index')
