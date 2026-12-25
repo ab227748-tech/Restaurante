@@ -34,10 +34,17 @@ document.addEventListener('DOMContentLoaded', () => {
             name.textContent = item.name;
 
             const linePrice = document.createElement('span');
-            linePrice.className = 'item-price fw-semibold';
+            linePrice.className = 'item-price fw-semibold text-nowrap';
             linePrice.textContent = formatMoney(item.price * item.quantity);
             heading.append(name, linePrice);
             orderItem.append(heading);
+
+            if (item.extras.length > 0) {
+                const extrasLine = document.createElement('p');
+                extrasLine.className = 'text-success small fw-medium mb-1';
+                extrasLine.textContent = `Extras: ${item.extras.map(extra => `${extra.nombre} (+${formatMoney(extra.precio)})`).join(', ')}`;
+                orderItem.append(extrasLine);
+            }
 
             const description = document.createElement('p');
             description.className = 'item-notes text-muted small mb-2';
@@ -55,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
             removeButton.type = 'button';
             removeButton.className = 'btn-remove btn btn-link p-0 text-danger text-decoration-none small';
             removeButton.textContent = 'Eliminar';
-            removeButton.dataset.removeProduct = item.id;
+            removeButton.dataset.removeProduct = item.key;
             details.append(quantity, removeButton);
             orderItem.append(details);
             cartItems.append(orderItem);
@@ -67,6 +74,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('[data-product-card]').forEach(card => {
         const quantityElement = card.querySelector('.qty-val');
+        const priceElement = card.querySelector('[data-dish-price]');
+        const extraCheckboxes = Array.from(card.querySelectorAll('[data-extra-checkbox]'));
+        const basePrice = Number(card.dataset.productPrice);
+
+        const getSelectedExtras = () =>
+            extraCheckboxes
+                .filter(checkbox => checkbox.checked)
+                .map(checkbox => ({
+                    id: Number(checkbox.dataset.extraId),
+                    nombre: checkbox.dataset.extraName,
+                    precio: Number(checkbox.dataset.extraPrice),
+                }));
+
+        const updateCardPrice = () => {
+            if (!priceElement) {
+                return;
+            }
+
+            const extrasTotal = getSelectedExtras().reduce((sum, extra) => sum + extra.precio, 0);
+            priceElement.textContent = formatMoney(basePrice + extrasTotal);
+        };
+
+        extraCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', updateCardPrice);
+        });
 
         card.querySelectorAll('[data-quantity-action]').forEach(button => {
             button.addEventListener('click', () => {
@@ -79,22 +111,32 @@ document.addEventListener('DOMContentLoaded', () => {
         card.querySelector('[data-add-to-order]').addEventListener('click', () => {
             const id = card.dataset.productId;
             const quantity = Number(quantityElement.textContent);
-            const existingItem = cart.get(id);
+            const selectedExtras = getSelectedExtras();
+            const extraIds = selectedExtras.map(extra => extra.id).sort((a, b) => a - b);
+            const cartKey = extraIds.length > 0 ? `${id}|${extraIds.join(',')}` : id;
+            const unitPrice = basePrice + selectedExtras.reduce((sum, extra) => sum + extra.precio, 0);
+            const existingItem = cart.get(cartKey);
 
             if (existingItem) {
                 existingItem.quantity += quantity;
             } else {
-                cart.set(id, {
+                cart.set(cartKey, {
+                    key: cartKey,
                     id,
                     name: card.dataset.productName,
                     description: card.dataset.productDescription,
-                    price: Number(card.dataset.productPrice),
+                    price: unitPrice,
+                    extras: selectedExtras,
                     quantity,
                 });
             }
 
             renderCart();
             quantityElement.textContent = '1';
+            extraCheckboxes.forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            updateCardPrice();
         });
     });
 
@@ -107,8 +149,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-
-
     const confirmButton = document.querySelector('.btn-confirm');
 
     confirmButton.addEventListener('click', async () => {
@@ -117,13 +157,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // 1. Productos del carrito (id, nombre, cantidad, precio y subtotal)
+        // 1. Productos del carrito (id, cantidad y extras seleccionados)
         const productos = Array.from(cart.values()).map(item => ({
             id: Number(item.id),
             nombre: item.name,
             cantidad: item.quantity,
             precio: item.price,
             subtotal: item.price * item.quantity,
+            extras: item.extras.map(extra => extra.id),
         }));
 
         // 2. Precio total
@@ -141,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         // Validación básica si es "Para llevar"
-        if (tipoEntrega === "llevar" && (!cliente.nombre || !cliente.direccion)) {
+        if (tipoEntrega === 'llevar' && (!cliente.nombre || !cliente.direccion)) {
             alert('Por favor completa tu nombre y dirección.');
             return;
         }
