@@ -12,7 +12,10 @@ class pedidocontroller extends Controller
 {
     public function index()
     {
-        $productos = producto::with('categoria')->where('activo', true)->get();
+        $productos = producto::with([
+            'categoria',
+            'extras' => fn ($query) => $query->where('activo', true),
+        ])->where('activo', true)->get();
         $categorias = categoria::all();
 
         return view('pedidos.index', [
@@ -27,6 +30,8 @@ class pedidocontroller extends Controller
             'productos' => ['required', 'array', 'min:1'],
             'productos.*.id' => ['required', 'integer', 'exists:productos,id'],
             'productos.*.cantidad' => ['required', 'integer', 'min:1'],
+            'productos.*.extras' => ['nullable', 'array'],
+            'productos.*.extras.*' => ['integer', 'exists:extras,id'],
             'nota' => ['nullable', 'string', 'max:500'],
             'tipo_entrega' => ['required', 'in:buscar,llevar'],
             'cliente.nombre' => ['required_if:tipo_entrega,llevar', 'nullable', 'string', 'max:255'],
@@ -35,22 +40,34 @@ class pedidocontroller extends Controller
         ]);
 
         $pedido = DB::transaction(function () use ($datos) {
-            $ids = collect($datos['productos'])->pluck('id');
-            $productosBD = producto::whereIn('id', $ids)->get()->keyBy('id');
+            $ids = collect($datos['productos'])->pluck('id')->unique();
+            $productosBD = producto::with([
+                'extras' => fn ($query) => $query->where('activo', true),
+            ])->whereIn('id', $ids)->get()->keyBy('id');
 
             $totalReal = 0;
             $detalles = [];
 
             foreach ($datos['productos'] as $item) {
                 $prod = $productosBD[$item['id']];
-                $subtotal = $prod->precio * $item['cantidad'];
+                $extraIds = collect($item['extras'] ?? [])->map(fn ($id) => (int) $id)->unique();
+                $extrasElegidos = $prod->extras->whereIn('id', $extraIds)->values();
+
+                $costoExtras = (float) $extrasElegidos->sum('precio');
+                $precioUnitario = (float) $prod->precio + $costoExtras;
+                $subtotal = $precioUnitario * $item['cantidad'];
                 $totalReal += $subtotal;
 
                 $detalles[] = [
                     'producto_id' => $prod->id,
                     'nombre_producto' => $prod->nombre,
+                    'extras' => $extrasElegidos->map(fn ($extra) => [
+                        'id' => $extra->id,
+                        'nombre' => $extra->nombre,
+                        'precio' => (float) $extra->precio,
+                    ])->all(),
                     'cantidad' => $item['cantidad'],
-                    'precio_unitario' => $prod->precio,
+                    'precio_unitario' => $precioUnitario,
                     'subtotal' => $subtotal,
                 ];
             }
@@ -83,7 +100,7 @@ class pedidocontroller extends Controller
             return null;
         }
 
-        $formatMoney = static fn(float $amount): string => '$' . number_format($amount, 2) . ' MXN';
+        $formatMoney = static fn (float $amount): string => '$'.number_format($amount, 2).' MXN';
 
         $lineas = [
             "*Nuevo Pedido #{$pedido->id}*",
@@ -92,17 +109,25 @@ class pedidocontroller extends Controller
         ];
 
         foreach ($pedido->detalles as $detalle) {
-            $lineas[] = "• {$detalle->cantidad}x {$detalle->nombre_producto} — {$formatMoney((float)$detalle->subtotal)}";
+            $nombresExtras = collect($detalle->extras ?? [])->pluck('nombre')->filter()->implode(', ');
+            $nombreProducto = $nombresExtras !== ''
+                ? "{$detalle->nombre_producto} (+ {$nombresExtras})"
+                : $detalle->nombre_producto;
+
+            $lineas[] = "• {$detalle->cantidad}x {$nombreProducto} — {$formatMoney((float) $detalle->subtotal)}";
         }
 
         $lineas[] = '';
-        $lineas[] = "*Total:* {$formatMoney((float)$pedido->total)}";
-        $lineas[] = '*Entrega:* ' . ($pedido->tipo_entrega === 'llevar' ? 'Para llevar (domicilio)' : 'Pasar a recoger');
+        $lineas[] = "*Total:* {$formatMoney((float) $pedido->total)}";
+        $lineas[] = '*Entrega:* '.($pedido->tipo_entrega === 'llevar' ? 'Para llevar (domicilio)' : 'Pasar a recoger');
 
         if ($pedido->tipo_entrega === 'llevar') {
             $lineas[] = "*Nombre:* {$pedido->nombre_cliente}";
             $lineas[] = "*Dirección:* {$pedido->direccion}";
-            $lineas[] = "*Referencia:* {$pedido->referencia}";
+
+            if (filled($pedido->referencia)) {
+                $lineas[] = "*Referencia:* {$pedido->referencia}";
+            }
         }
 
         if (filled($pedido->nota)) {
@@ -111,6 +136,6 @@ class pedidocontroller extends Controller
 
         $mensaje = implode("\n", $lineas);
 
-        return "https://wa.me/{$numero}?text=" . rawurlencode($mensaje);
+        return "https://wa.me/{$numero}?text=".rawurlencode($mensaje);
     }
 }
