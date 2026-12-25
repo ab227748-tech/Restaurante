@@ -55,8 +55,7 @@
                         <div class="col-md-6">
                             <article class="card-dish d-flex flex-column h-100" data-product-card
                                 data-product-id="{{ $item->id }}" data-product-name="{{ $item->nombre }}"
-                                data-product-description="{{ $item->descripcion }}"
-                                data-product-price="{{ $item->precio }}">
+                                data-product-description="{{ $item->descripcion }}" data-product-price="{{ $item->precio }}">
                                 <div class="dish-media position-relative rounded-4 overflow-hidden mb-3">
                                     <span
                                         class="badge-local position-absolute">{{ $item->categoria->nombrecategoria }}</span>
@@ -65,12 +64,29 @@
                                 </div>
                                 <div class="d-flex justify-content-between align-items-baseline mb-2">
                                     <h2 class="dish-name h6 fw-semibold mb-0 pe-2">{{ $item->nombre }}</h2>
-                                    <span class="dish-price fw-bold text-nowrap">${{ number_format($item->precio, 2) }}
+                                    <span class="dish-price fw-bold text-nowrap" data-dish-price>${{ number_format($item->precio, 2) }}
                                         MXN</span>
                                 </div>
                                 <p class="dish-text text-muted small flex-grow-1 mb-3">
                                     {{ $item->descripcion }}
                                 </p>
+                                @if ($item->extras->isNotEmpty())
+                                    <div class="d-flex flex-wrap gap-2 mb-3" data-product-extras-list>
+                                        @foreach ($item->extras as $extra)
+                                            <input type="checkbox" class="btn-check"
+                                                id="extra-{{ $item->id }}-{{ $extra->id }}"
+                                                data-extra-checkbox
+                                                data-extra-id="{{ $extra->id }}"
+                                                data-extra-name="{{ $extra->nombre }}"
+                                                data-extra-price="{{ (float) $extra->precio }}"
+                                                autocomplete="off">
+                                            <label class="btn btn-sm btn-outline-secondary rounded-pill"
+                                                for="extra-{{ $item->id }}-{{ $extra->id }}">
+                                                + {{ $extra->nombre }} (+${{ number_format($extra->precio, 2) }})
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                @endif
                                 <div class="dish-actions d-flex gap-2 align-items-center">
                                     <div
                                         class="quantity-control d-flex align-items-center justify-content-between rounded-pill px-3 py-1">
