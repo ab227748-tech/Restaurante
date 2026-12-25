@@ -18,7 +18,6 @@ function ProductoUpdate() {
         formulario.elements.namedItem('descripcion').value = boton.dataset.descripcion ?? '';
         formulario.elements.namedItem('precio').value = boton.dataset.precio ?? '';
         formulario.elements.namedItem('categoriaid').value = boton.dataset.categoriaid ?? '';
-        formulario.elements.namedItem('vistaprincipal').value = boton.dataset.vistaprincipal ?? '';
         formulario.elements.namedItem('imagen').value = '';
     });
 }
