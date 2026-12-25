@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('pedido_id')->constrained()->cascadeOnDelete();
             $table->foreignId('producto_id')->constrained()->restrictOnDelete();
             $table->string('nombre_producto');
+            $table->json('extras')->nullable();
             $table->integer('cantidad')->unsigned();
             $table->decimal('precio_unitario', 10, 2)->unsigned();
             $table->decimal('subtotal', 10, 2)->unsigned();
