@@ -19,4 +19,9 @@ class producto extends Model
     {
         return $this->belongsTo(categoria::class, 'categoriaid');
     }
+
+    public function extras()
+    {
+        return $this->belongsToMany(extra::class, 'extra_producto', 'producto_id', 'extra_id');
+    }
 }
