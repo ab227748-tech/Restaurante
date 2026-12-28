@@ -14,6 +14,7 @@ export default defineConfig({
                 'resources/js/login.js',
                 'resources/js/productos.js',
                 'resources/js/categorias.js',
+                'resources/js/extras.js',
             ],
             refresh: true,
             fonts: [
