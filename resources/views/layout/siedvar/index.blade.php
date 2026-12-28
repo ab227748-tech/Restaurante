@@ -29,6 +29,12 @@
                 <span>Categorias</span>
             </a>
 
+            <a href="/administrador/extras"
+                class="admin-nav-item {{ request()->is('administrador/extras*') ? 'active' : '' }}">
+                <i class="bi bi-receipt admin-nav-icon"></i>
+                <span>Extras</span>
+            </a>
+
             <a href="/administrador/ventas"
                 class="admin-nav-item {{ request()->is('administrador/ventas*') ? 'active' : '' }}">
                 <i class="bi bi-receipt admin-nav-icon"></i>
