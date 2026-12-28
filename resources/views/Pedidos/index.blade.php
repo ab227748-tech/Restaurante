@@ -7,180 +7,206 @@
 @section('contenido')
     <div class="container py-4 py-lg-5">
 
+        <!-- Hero editorial -->
         <section class="hero-section mb-5 pb-lg-4">
-            <div class="row align-items-center g-5">
+            <div class="row align-items-center g-4 g-lg-5">
 
-                <div class="col-lg-7">
-                    <h1 class="font-serif hero-title mb-4">Restaurante Avelos</h1>
+                <div class="col-lg-5">
+                    <h1 class="font-serif hero-title mb-3">
+                        Cocina a la parrilla, lista cuando llegues.
+                    </h1>
 
-                    <p class="hero-desc text-muted mb-4 pb-2">
-                        ¡Bienvenido a Avelos! aqui ira una pequenia descripcion del restaurante
+                    <p class="hero-desc mb-4">
+                        Hamburguesas al carbón, ensaladas frescas y especialidades preparadas al momento. Ordena en línea y
+                        recoge en sucursal o recíbelo a domicilio.
                     </p>
+
+                    <div class="d-flex flex-column align-items-start gap-3">
+                        <a href="#menu-pedidos" class="btn btn-avelos-primary px-4 py-2">
+                            Ordenar ahora
+                        </a>
+                    </div>
                 </div>
 
-                <div class="col-lg-3">
-                    <div class="hero-card position-relative overflow-hidden rounded-4 shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=1200&q=80"
-                            alt="Alcachofas bretonas al vapor" class="img-fluid w-100 object-fit-cover">
+                <div class="col-lg-7">
+                    <div class="hero-card position-relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=1400&q=80"
+                            alt="Hamburguesa artesanal a la parrilla de Restaurante Avelos"
+                            class="img-fluid w-100 h-100 object-fit-cover">
                     </div>
                 </div>
 
             </div>
         </section>
 
+        <!-- Encabezado -->
+        <header id="menu-pedidos" class="header-section mb-4 pt-2">
+            <h2 class="main-title font-serif mb-3">Ordena en línea</h2>
 
-        <!-- Encabezado Principal -->
-        <header class="header-section mb-4">
-            <span class="sub-header text-uppercase d-block mb-2">Nuestro Menú</span>
-            <h1 class="main-title font-serif mb-3">Menú & Pedidos en Línea</h1>
-
-            <!-- Filtros de Categorías -->
-            <div class="category-filters d-flex flex-wrap gap-2 pt-2">
-                <button type="button" class="btn btn-filter active">Todos</button>
+            <!-- Filtros de Categorias -->
+            <div class="category-filters d-flex flex-nowrap flex-md-wrap overflow-auto gap-2 pb-2">
+                <button type="button" class="btn btn-filter active text-nowrap">Todos</button>
                 @foreach ($categorias as $categoria)
-                    <button type="button" class="btn btn-filter">{{ $categoria->nombrecategoria }}</button>
+                    <button type="button" class="btn btn-filter text-nowrap">{{ $categoria->nombrecategoria }}</button>
                 @endforeach
             </div>
         </header>
 
-        <!-- Contenido: Lista de Productos y Panel de Pedido -->
+        <!-- Catalogo  -->
         <div class="row g-4 align-items-start">
 
-            <!-- Columna Catálogo (2 columnas de cards) -->
+            <!-- Columna Catalogo -->
             <main class="col-lg-8">
                 <div class="row g-4">
 
-                    <!-- Producto dinámicos -->
                     @foreach ($productos as $item)
                         <div class="col-md-6">
                             <article class="card-dish d-flex flex-column h-100" data-product-card
                                 data-product-id="{{ $item->id }}" data-product-name="{{ $item->nombre }}"
-                                data-product-description="{{ $item->descripcion }}" data-product-price="{{ $item->precio }}">
-                                <div class="dish-media position-relative rounded-4 overflow-hidden mb-3">
-                                    <span
-                                        class="badge-local position-absolute">{{ $item->categoria->nombrecategoria }}</span>
+                                data-product-description="{{ $item->descripcion }}"
+                                data-product-price="{{ $item->precio }}">
+
+                                <div class="dish-media position-relative overflow-hidden mb-3">
+                                    <span class="badge-local visually-hidden">{{ $item->categoria->nombrecategoria }}</span>
                                     <img src="/imagenes/{{ $item->imagen }}" alt="{{ $item->nombre }}"
-                                        class="img-fluid w-100 object-fit-cover">
+                                        class="img-fluid w-100 h-100 object-fit-cover">
                                 </div>
-                                <div class="d-flex justify-content-between align-items-baseline mb-2">
-                                    <h2 class="dish-name h6 fw-semibold mb-0 pe-2">{{ $item->nombre }}</h2>
-                                    <span class="dish-price fw-bold text-nowrap" data-dish-price>${{ number_format($item->precio, 2) }}
-                                        MXN</span>
-                                </div>
-                                <p class="dish-text text-muted small flex-grow-1 mb-3">
-                                    {{ $item->descripcion }}
-                                </p>
-                                @if ($item->extras->isNotEmpty())
-                                    <div class="d-flex flex-wrap gap-2 mb-3" data-product-extras-list>
-                                        @foreach ($item->extras as $extra)
-                                            <input type="checkbox" class="btn-check"
-                                                id="extra-{{ $item->id }}-{{ $extra->id }}"
-                                                data-extra-checkbox
-                                                data-extra-id="{{ $extra->id }}"
-                                                data-extra-name="{{ $extra->nombre }}"
-                                                data-extra-price="{{ (float) $extra->precio }}"
-                                                autocomplete="off">
-                                            <label class="btn btn-sm btn-outline-secondary rounded-pill"
-                                                for="extra-{{ $item->id }}-{{ $extra->id }}">
-                                                + {{ $extra->nombre }} (+${{ number_format($extra->precio, 2) }})
-                                            </label>
-                                        @endforeach
+
+                                <div class="dish-body d-flex flex-column flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-baseline gap-2 mb-2">
+                                        <h3 class="dish-name mb-0">{{ $item->nombre }}</h3>
+                                        <span class="dish-price text-nowrap price-tabular" data-dish-price>
+                                            ${{ number_format($item->precio, 2) }} MXN
+                                        </span>
                                     </div>
-                                @endif
-                                <div class="dish-actions d-flex gap-2 align-items-center">
-                                    <div
-                                        class="quantity-control d-flex align-items-center justify-content-between rounded-pill px-3 py-1">
-                                        <button type="button" class="qty-btn" data-quantity-action="decrease"
-                                            aria-label="Disminuir">-</button>
-                                        <span class="qty-val fw-medium px-2" aria-live="polite">1</span>
-                                        <button type="button" class="qty-btn" data-quantity-action="increase"
-                                            aria-label="Aumentar">+</button>
+
+                                    <p class="dish-text flex-grow-1 mb-3">
+                                        {{ $item->descripcion }}
+                                    </p>
+
+                                    @if ($item->extras->isNotEmpty())
+                                        <div class="d-flex flex-wrap gap-2 mb-3" data-product-extras-list>
+                                            @foreach ($item->extras as $extra)
+                                                <input type="checkbox" class="btn-check"
+                                                    id="extra-{{ $item->id }}-{{ $extra->id }}" data-extra-checkbox
+                                                    data-extra-id="{{ $extra->id }}"
+                                                    data-extra-name="{{ $extra->nombre }}"
+                                                    data-extra-price="{{ (float) $extra->precio }}" autocomplete="off">
+                                                <label class="btn btn-extra-chip"
+                                                    for="extra-{{ $item->id }}-{{ $extra->id }}">
+                                                    + {{ $extra->nombre }} (+${{ number_format($extra->precio, 2) }})
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    @endif
+
+                                    <div class="dish-actions d-flex gap-2 align-items-center pt-1">
+                                        <div
+                                            class="quantity-control d-flex align-items-center justify-content-between px-2 py-1">
+                                            <button type="button" class="qty-btn" data-quantity-action="decrease"
+                                                aria-label="Disminuir cantidad">−</button>
+                                            <span class="qty-val fw-semibold px-2 price-tabular" aria-live="polite">1</span>
+                                            <button type="button" class="qty-btn" data-quantity-action="increase"
+                                                aria-label="Aumentar cantidad">+</button>
+                                        </div>
+                                        <button type="button"
+                                            class="btn btn-add flex-grow-1 d-flex align-items-center justify-content-center"
+                                            data-add-to-order>
+                                            Añadir
+                                        </button>
                                     </div>
-                                    <button type="button"
-                                        class="btn btn-add rounded-pill flex-grow-1 d-flex align-items-center justify-content-center gap-2"
-                                        data-add-to-order>
-                                        <i class="bi bi-cart-plus"></i> Añadir
-                                    </button>
                                 </div>
                             </article>
                         </div>
                     @endforeach
+
                 </div>
             </main>
 
-            <!-- Columna Lateral: Resumen de Pedido -->
+            <!-- Columna derecha: resumen de Pedido -->
             <aside class="col-lg-4">
-                <div class="order-summary-card p-4 rounded-4 shadow-xs sticky-top">
+                <div class="order-summary-card p-4 sticky-top">
 
-                    <!-- Encabezado del carrito -->
-                    <div class="d-flex justify-content-between align-items-center mb-4">
-                        <h2 class="h5 mb-0 fw-semibold d-flex align-items-center gap-2">
-                            <i class="bi bi-basket"></i> Tu Pedido
-                        </h2>
-                        <span class="text-muted small" data-cart-count aria-live="polite">0 artículos</span>
+                    <div class="d-flex justify-content-between align-items-baseline mb-3 pb-3 order-divider">
+                        <h2 class="h4 font-serif mb-0">Tu Pedido</h2>
+                        <span class="order-count price-tabular" data-cart-count aria-live="polite">0 artículos</span>
                     </div>
 
-                    <!-- Lista de Items en el carrito -->
-                    <div class="order-items-list mb-4" data-order-items aria-live="polite">
-                        <p class="text-muted small mb-0" data-empty-cart>Tu pedido está vacío.</p>
+                    <div class="delivery-toggle mb-4" role="group" aria-label="Tipo de entrega">
+                        <input type="radio" class="btn-check" name="tipo_entrega" id="entrega-buscar" value="buscar"
+                            checked autocomplete="off">
+                        <label class="btn btn-delivery" for="entrega-buscar">Recoger en sucursal</label>
+
+                        <input type="radio" class="btn-check" name="tipo_entrega" id="entrega-llevar" value="llevar"
+                            data-bs-toggle="modal" data-bs-target="#exampleModal" autocomplete="off">
+                        <label class="btn btn-delivery" for="entrega-llevar">A domicilio</label>
                     </div>
 
-                    <!-- Banner Eco Compostable -->
-                    <div class="eco-callout p-3 rounded-3 mb-4 d-flex align-items-start">
-                        <textarea id="review" name="review" rows="4" cols="50" placeholder="Escriba algo extra a su pedido"></textarea>
+                    <div class="order-items-list mb-3" data-order-items aria-live="polite">
+                        <p class="order-empty-state mb-0" data-empty-cart>
+                            Selecciona platillos del menú para comenzar tu pedido.
+                        </p>
                     </div>
 
-                    <!--Marcador para saber si lo viene a buscar o se le llevara-->
-                    <div class="d-flex justify-content-between mb-4">
-                        <input type= "radio" name="tipo_entrega" value="buscar" checked> <label for="">Para pasar a
-                            buscar</label>
-                        <input type= "radio" name="tipo_entrega" value="llevar" data-bs-toggle="modal"
-                            data-bs-target="#exampleModal"> <label for="">Para llevar</label>
+                    <div class="mb-4">
+                        <button type="button" class="btn-note-toggle p-0 mb-2" data-bs-toggle="collapse"
+                            data-bs-target="#notaCocinaCollapse" aria-expanded="false"
+                            aria-controls="notaCocinaCollapse">
+                            + Agregar nota para la cocina
+                        </button>
+                        <div class="collapse" id="notaCocinaCollapse">
+                            <div class="eco-callout pt-1">
+                                <textarea id="review" name="review" rows="3" class="form-control avelos-textarea"
+                                    placeholder="Sin cebolla, salsa aparte, punto de cocción..."></textarea>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Total Final -->
-                    <div class="d-flex justify-content-between align-items-baseline mb-4">
-                        <span class="fw-bold fs-6">Total</span>
-                        <span class="total-amount font-serif fw-bold" data-total>$0.00 MXN</span>
+                    <div class="d-flex justify-content-between align-items-baseline pt-3 mb-4 order-divider-top">
+                        <span class="fw-semibold">Total</span>
+                        <span class="total-amount font-serif fw-bold price-tabular" data-total>$0.00 MXN</span>
                     </div>
 
-                    <!-- Botón de Confirmación -->
                     <button type="button"
-                        class="btn btn-confirm w-100 rounded-pill py-3 fw-semibold mb-3 d-flex align-items-center justify-content-center gap-2">
-                        Confirmar Pedido <i class="bi bi-arrow-right"></i>
+                        class="btn btn-confirm w-100 py-3 fw-semibold d-flex align-items-center justify-content-center">
+                        Confirmar pedido
                     </button>
                 </div>
             </aside>
+
         </div>
     </div>
-
 
     <!-- Modal -->
     <div class="modal fade" id="exampleModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
         aria-labelledby="exampleModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="exampleModalLabel">Rellene sus datos</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-content avelos-modal">
+                <div class="modal-header border-0 pb-0">
+                    <h1 class="modal-title font-serif fs-4" id="exampleModalLabel">Datos de entrega</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
                 </div>
-                <div class="modal-body">
+                <div class="modal-body pt-3">
                     <div class="mb-3">
-                        <label for="nombre" class="form-label">Nombre</label>
-                        <input type="text" class="form-control" id="nombre" placeholder="Ingrese su nombre">
+                        <label for="nombre" class="form-label fw-medium">Nombre completo</label>
+                        <input type="text" class="form-control avelos-input" id="nombre"
+                            placeholder="Ej. Carlos Pérez">
                     </div>
                     <div class="mb-3">
-                        <label for="direccion" class="form-label">Dirección</label>
-                        <input type="text" class="form-control" id="direccion" placeholder="Ingrese su dirección">
+                        <label for="direccion" class="form-label fw-medium">Dirección</label>
+                        <input type="text" class="form-control avelos-input" id="direccion"
+                            placeholder="Calle, número y colonia">
                     </div>
-                    <div class="mb-3">
-                        <label for="referencia" class="form-label">Referencia de la casa</label>
-                        <textarea class="form-control" id="referencia" rows="3"
-                            placeholder="Ingrese una referencia de su casa para poder ubircarlo"></textarea>
+                    <div class="mb-2">
+                        <label for="referencia" class="form-label fw-medium">Referencia del domicilio</label>
+                        <textarea class="form-control avelos-input" id="referencia" rows="3"
+                            placeholder="Color de fachada, entre qué calles o algún punto de referencia"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Guardar direccion</button>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-avelos-primary w-100 py-2" data-bs-dismiss="modal">
+                        Guardar dirección
+                    </button>
                 </div>
             </div>
         </div>
