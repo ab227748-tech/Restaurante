@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('extras', function (Blueprint $table) {
             $table->id();
             $table->string('nombre');
-            $table->decimal('precio', 10, 2)->unsigned();
+            $table->double('precio')->unsigned();
             $table->boolean('activo')->default(true);
             $table->timestamps();
         });
