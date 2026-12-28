@@ -169,7 +169,6 @@
                         </div>
 
                         @if ($extras->isNotEmpty())
-                            {
                             <div class="mb-3">
                                 <label class="form-label">Extras disponibles</label>
                                 @foreach ($extras as $extra)
@@ -177,12 +176,11 @@
                                         <input class="form-check-input" type="checkbox" name="extras[]"
                                             value="{{ $extra->id }}" id="extra-{{ $extra->id }}">
                                         <label class="form-check-label" for="extra-{{ $extra->id }}">
-                                            {{ $extra->nombre }} (+${{ number_format($extra->precio, 2) }})
+                                            {{ $extra->nombre }} ${{ number_format($extra->precio, 2) }}
                                         </label>
                                     </div>
                                 @endforeach
                             </div>
-                            }
                         @endif
 
                         <div class="mb-3">
@@ -242,7 +240,6 @@
                         </div>
 
                         @if ($extras->isNotEmpty())
-                            {
                             <div class="mb-3">
                                 <label class="form-label">Extras disponibles</label>
                                 @foreach ($extras as $extra)
@@ -250,12 +247,11 @@
                                         <input class="form-check-input" type="checkbox" name="extras[]"
                                             value="{{ $extra->id }}" id="extra-{{ $extra->id }}">
                                         <label class="form-check-label" for="extra-{{ $extra->id }}">
-                                            {{ $extra->nombre }} (+${{ number_format($extra->precio, 2) }})
+                                            {{ $extra->nombre }} ${{ number_format($extra->precio, 2) }}
                                         </label>
                                     </div>
                                 @endforeach
                             </div>
-                            }
                         @endif
 
                         <div class="mb-3">
