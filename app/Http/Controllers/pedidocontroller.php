@@ -18,7 +18,7 @@ class pedidocontroller extends Controller
         ])->where('activo', true)->get();
         $categorias = categoria::all();
 
-        return view('pedidos.index', [
+        return view('Pedidos.index', [
             'productos' => $productos,
             'categorias' => $categorias,
         ]);
