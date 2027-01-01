@@ -7,6 +7,7 @@ use App\Models\producto;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\extra;
+use Illuminate\Support\Facades\DB;
 
 class productoscontroller extends Controller
 {
@@ -39,7 +40,6 @@ class productoscontroller extends Controller
             'descripcion' => ['required', 'string', 'min:10', 'max:255'],
             'precio' => ['required', 'numeric', 'min:0'],
             'categoriaid' => ['required', 'integer', 'exists:categorias,id'],
-            'vistaprincipal' => ['required', 'in:si,no'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -55,19 +55,17 @@ class productoscontroller extends Controller
             $archivo->move(public_path('imagenes'), $nombreImagen);
         }
 
-        $producto   = new producto();
-        $producto->nombre          = $request->input('nombre');
-        $producto->descripcion     = $request->input('descripcion');
-        $producto->precio          = $request->input('precio');
-        $producto->categoriaid    = $request->input('categoriaid');
-        $producto->imagen          = $nombreImagen;
-        $producto->save();
+        DB::transaction(function () use ($request, $nombreImagen) {
+            $producto = producto::create([
+                'nombre' => $request->input('nombre'),
+                'descripcion' => $request->input('descripcion'),
+                'precio' => $request->input('precio'),
+                'categoriaid' => $request->input('categoriaid'),
+                'imagen' => $nombreImagen,
+            ]);
 
-        if (!is_object($producto)) {
-            throw new \ErrorException("Producto no creado.", 422);
-        }
-
-        $producto->extras()->sync($request->input('extras', []));
+            $producto->extras()->sync($request->input('extras', []));
+        });
 
         return redirect()
             ->route('admin.productos.index')
@@ -82,7 +80,6 @@ class productoscontroller extends Controller
             'descripcion' => ['required', 'string', 'min:10', 'max:255'],
             'precio' => ['required', 'numeric', 'min:0'],
             'categoriaid' => ['required', 'integer', 'exists:categorias,id'],
-            'vistaprincipal' => ['required', 'in:si,no'],
             'imagen' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
@@ -109,17 +106,17 @@ class productoscontroller extends Controller
             $producto->imagen = $nombreImagen;
         }
 
-        $producto->nombre = $request->input('nombre');
-        $producto->descripcion = $request->input('descripcion');
-        $producto->precio = $request->input('precio');
-        $producto->categoriaid = $request->input('categoriaid');
-        $producto->save();
 
-        if (!is_object($producto)) {
-            throw new \ErrorException("Producto no actualizado.", 422);
-        }
+        DB::transaction(function () use ($request, $producto) {
+            $producto->update([
+                'nombre' => $request->input('nombre'),
+                'descripcion' => $request->input('descripcion'),
+                'precio' => $request->input('precio'),
+                'categoriaid' => $request->input('categoriaid'),
+            ]);
 
-        $producto->extras()->sync($request->input('extras', []));
+            $producto->extras()->sync($request->input('extras', []));
+        });
 
         return redirect()
             ->route('admin.productos.index')
@@ -129,9 +126,9 @@ class productoscontroller extends Controller
     public function updateDisponibilidad($id)
     {
         $producto = producto::findOrFail($id);
-
-        $producto->activo = !$producto->activo;
-        $producto->save();
+        $producto->update([
+            'activo' => !$producto->activo,
+        ]);
 
         return redirect()
             ->route('admin.productos.index')
